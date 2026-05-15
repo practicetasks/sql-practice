@@ -223,215 +223,136 @@ UPDATE Products
 
 ![sql_computer_store](imgs/Warehouse-db.png)
 
-### Table creation code
-
+#### Table creation code 
 ``` sql
-CREATE TABLE Manufacturers (
-    Code INTEGER PRIMARY KEY NOT NULL,
-    Name CHAR(50) NOT NULL
+CREATE TABLE Warehouses (
+	Code INTEGER PRIMARY KEY NOT NULL,
+	Location TEXT NOT NULL ,
+	Capacity INTEGER NOT NULL 
 );
 
-CREATE TABLE Products (
-    Code INTEGER PRIMARY KEY NOT NULL,
-    Name CHAR(50) NOT NULL ,
-    Price REAL NOT NULL ,
-    Manufacturer INTEGER NOT NULL
-        CONSTRAINT fk_Manufacturers_Code REFERENCES Manufacturers(Code)
+CREATE TABLE Boxes (
+	Code TEXT PRIMARY KEY NOT NULL,
+	Contents TEXT NOT NULL ,
+	Value REAL NOT NULL ,
+	Warehouse INTEGER NOT NULL, 
+	CONSTRAINT fk_Warehouses_Code FOREIGN KEY (Warehouse) REFERENCES Warehouses(Code)
 );
 ```
 
-### Sample dataset
+#### Sample dataset
 
 ``` sql
-    INSERT INTO Manufacturers(Code,Name) VALUES(1,'Sony');
-INSERT INTO Manufacturers(Code,Name) VALUES(2,'Creative Labs');
-INSERT INTO Manufacturers(Code,Name) VALUES(3,'Hewlett-Packard');
-INSERT INTO Manufacturers(Code,Name) VALUES(4,'Iomega');
-INSERT INTO Manufacturers(Code,Name) VALUES(5,'Fujitsu');
-INSERT INTO Manufacturers(Code,Name) VALUES(6,'Winchester');
-INSERT INTO Manufacturers(Code,Name) VALUES(7,'Bose');
+INSERT INTO Warehouses (Code, Location, Capacity) VALUES (1, 'Chicago', 3);
+INSERT INTO Warehouses (Code, Location, Capacity) VALUES (2, 'Chicago', 4);
+INSERT INTO Warehouses (Code, Location, Capacity) VALUES (3, 'New York', 7);
+INSERT INTO Warehouses (Code, Location, Capacity) VALUES (4, 'Los Angeles', 2);
+INSERT INTO Warehouses (Code, Location, Capacity) VALUES (5, 'San Francisco', 8);
 
-INSERT INTO Products(Code,Name,Price,Manufacturer) VALUES(1,'Hard drive',240,5);
-INSERT INTO Products(Code,Name,Price,Manufacturer) VALUES(2,'Memory',120,6);
-INSERT INTO Products(Code,Name,Price,Manufacturer) VALUES(3,'ZIP drive',150,4);
-INSERT INTO Products(Code,Name,Price,Manufacturer) VALUES(4,'Floppy disk',5,6);
-INSERT INTO Products(Code,Name,Price,Manufacturer) VALUES(5,'Monitor',240,1);
-INSERT INTO Products(Code,Name,Price,Manufacturer) VALUES(6,'DVD drive',180,2);
-INSERT INTO Products(Code,Name,Price,Manufacturer) VALUES(7,'CD drive',90,2);
-INSERT INTO Products(Code,Name,Price,Manufacturer) VALUES(8,'Printer',270,3);
-INSERT INTO Products(Code,Name,Price,Manufacturer) VALUES(9,'Toner cartridge',66,3);
-INSERT INTO Products(Code,Name,Price,Manufacturer) VALUES(10,'DVD burner',180,2);
+INSERT INTO Boxes (Code, Contents, Value, Warehouse) VALUES ('0MN7', 'Rocks', 180,3);
+INSERT INTO Boxes (Code, Contents, Value, Warehouse) VALUES ('4H8P', 'Rocks', 250,1);
+INSERT INTO Boxes (Code, Contents, Value, Warehouse) VALUES ('4RT3', 'Scissors', 190,4);
+INSERT INTO Boxes (Code, Contents, Value, Warehouse) VALUES ('7G3H', 'Rocks', 200,1);
+INSERT INTO Boxes (Code, Contents, Value, Warehouse) VALUES ('8JN6', 'Papers', 75,1);
+INSERT INTO Boxes (Code, Contents, Value, Warehouse) VALUES ('8Y6U', 'Papers', 50,3);
+INSERT INTO Boxes (Code, Contents, Value, Warehouse) VALUES ('9J6F', 'Papers', 175,2);
+INSERT INTO Boxes (Code, Contents, Value, Warehouse) VALUES ('LL08', 'Rocks', 140,4);
+INSERT INTO Boxes (Code, Contents, Value, Warehouse) VALUES ('P0H6', 'Scissors', 125,1);
+INSERT INTO Boxes (Code, Contents, Value, Warehouse) VALUES ('P2T6', 'Scissors', 150,2);
+INSERT INTO Boxes (Code, Contents, Value, Warehouse) VALUES ('TU55', 'Papers', 90,5);
 ```
 
-## Exercises with answers
 
-1. Select the names of all the products in the store
+#### Exercises
 
+1. Select all warehouses.
 ``` sql
-SELECT Name FROM Products;
+SELECT * FROM Warehouses;
 ```
 
-2. Select the names and the prices of all the products in the store
-
-``` sql
-SELECT Name, Price FROM Products;
+2. Select all boxes with a value larger than $150.
+```sql
+SELECT * FROM Boxes WHERE Value > 150;
 ```
 
-3. Select the name of the products with a price less than or equal to $200
-
-``` sql
-SELECT Name FROM Products 
-WHERE Price <= 200;
+3. Select all distinct contents in all the boxes.
+```sql
+SELECT DISTINCT Contents FROM Boxes;
 ```
 
-4. Select all the products with a price between $60 and $120
-
-``` sql
-SELECT * FROM Products
-WHERE Price BETWEEN 60 AND 120;
+4. Select the average value of all the boxes.
+```sql
+SELECT avg(Value) FROM Boxes;
 ```
 
-5. Select the name and price in cents (i.e., the price must be multiplied by 100)
-
-``` sql
-SELECT Name, Price * 100 AS PriceCents FROM Products;
+5. Select the warehouse code and the average value of the boxes in each warehouse.
+```sql
+SELECT Warehouse, avg(Value) FROM boxes GROUP BY Warehouse;
 ```
 
-6. Compute the average price of all the products
-
-``` sql
-SELECT AVG(Price) FROM Products;
+6. Same as previous exercise, but select only those warehouses where the average value of the boxes is greater than 150.
+```sql
+SELECT Warehouse, avg(Value) FROM Boxes GROUP BY Warehouse HAVING avg(Value) > 150;
 ```
 
-7. Compute the average price of all products with manufacturer code equal to 2
-
-``` sql
-SELECT AVG(Price) FROM Products 
-WHERE Manufacturer=2;
+7. Select the code of each box, along with the name of the city the box is located in.
+```sql
+SELECT Boxes.Code, Location FROM Boxes INNER JOIN Warehouses W on W.Code = Boxes.Warehouse;
 ```
 
-8. Compute the number of products with a price larger than or equal to $180
-
-``` sql
-SELECT COUNT(*) FROM Products 
-WHERE Price >= 180;
+8. Select the warehouse codes, along with the number of boxes in each warehouse. Optionally, take into account that some warehouses are empty (i.e., the box count should show up as zero, instead of omitting the warehouse from the result).
+```sql
+SELECT Warehouse, count(*) FROM Boxes GROUP BY Warehouse;
 ```
 
-9. Select the name and price of all products with a price larger than or equal to $180, and sort first by price (in
-   descending order), and then by name (in ascending order)
-
-``` sql
-SELECT Name, Price 
-     FROM Products
-    WHERE Price >= 180
- ORDER BY Price DESC, Name;
+9. Select the codes of all warehouses that are saturated (a warehouse is saturated if the number of boxes in it is larger than the warehouse's capacity).
+```sql
+SELECT Code FROM Warehouses WHERE Capacity < (SELECT count(*) FROM Boxes WHERE Warehouse = Warehouses.Code);
 ```
 
-10. Select all the data from the products, including all the data for each product's manufacturer
-
-``` sql
-SELECT *
-   FROM Products LEFT JOIN Manufacturers
-   ON Products.Manufacturer = Manufacturers.Code;
+10. Select the codes of all the boxes located in Chicago.
+```sql
+SELECT B.Code FROM Boxes B JOIN Warehouses W ON W.Code = B.Warehouse WHERE W.Location = 'Chicago';
 ```
 
-11. Select the product name, price, and manufacturer name of all the products
-
-``` sql
-SELECT Products.Name, Price, Manufacturers.Name
-   FROM Products INNER JOIN Manufacturers
-   ON Products.Manufacturer = Manufacturers.Code;
+11. Create a new warehouse in New York with a capacity for 3 boxes.
+```sql
+INSERT INTO Warehouses (Code, Location, Capacity) VALUES (6, 'New York', 3);
 ```
 
-12. Select the average price of each manufacturer's products, showing only the manufacturer's code
-
-``` sql
-SELECT AVG(Price), Manufacturer
-    FROM Products
-GROUP BY Manufacturer;
+12. Create a new box, with code "H5RT", containing "Papers" with a value of $200, and located in warehouse 2.
+```sql
+INSERT INTO Boxes (Code, Contents, Value, Warehouse) VALUES ('H5RT', 'Papers', 200, 2);
 ```
 
-13. Select the average price of each manufacturer's products, showing the manufacturer's name
-
-``` sql
-SELECT AVG(Price), Manufacturers.Name
-   FROM Products INNER JOIN Manufacturers
-   ON Products.Manufacturer = Manufacturers.Code
-   GROUP BY Manufacturers.Name;
+13. Reduce the value of all boxes by 15%.
+```sql
+UPDATE Boxes SET value = value * 0.85;
 ```
 
-14. Select the names of manufacturer whose products have an average price larger than or equal to $150
-
-``` sql
-SELECT AVG(Price), Manufacturers.Name
-   FROM Products INNER JOIN Manufacturers
-   ON Products.Manufacturer = Manufacturers.Code
-   GROUP BY Manufacturers.Name
-   HAVING AVG(Price) >= 150;
+14. Apply a 20% value reduction to boxes with a value larger than the average value of all the boxes.
+```sql
+UPDATE Boxes
+SET Value = Value * 0.8
+WHERE Value > (
+    SELECT avg_value
+    FROM (
+        SELECT AVG(Value) AS avg_value
+        FROM Boxes
+    ) B
+);
 ```
 
-15. Select the name and price of the cheapest product
+15. Remove all boxes with a value lower than $100.
+```sql
+DELETE FROM Boxes WHERE Value < 100;
+``
 
-``` sql
-SELECT Name, Price
-   FROM Products
-   WHERE Price = (SELECT MIN(Price) FROM Products);
+16. Remove all boxes from saturated warehouses.
+```sql
+DELETE FROM Boxes WHERE Warehouse IN (SELECT Code FROM Warehouses WHERE Capacity < (SELECT count(*) FROM Boxes WHERE Warehouse = Warehouses.Code));
 ```
 
-16. Select the name of each manufacturer along with the name and price of its most expensive product
-
-``` sql
-SELECT A.Name, A.Price, F.Name
-   FROM Products A INNER JOIN Manufacturers F
-   ON A.Manufacturer = F.Code
-     AND A.Price =
-     (
-       SELECT MAX(A.Price)
-         FROM Products A
-         WHERE A.Manufacturer = F.Code
-     );
-```
-
-17. Select the name of each manufacturer which have an average price above $145 and contain at least 2 different
-    products
-
-``` sql
-Select m.Name, Avg(p.price) as p_price, COUNT(p.Manufacturer) as m_count
-    FROM Manufacturers m, Products p
-    WHERE p.Manufacturer = m.code
-    GROUP BY p.Manufacturer
-    HAVING p_price >= 150 and m_count >= 2;
-```
-
-18. Add a new product: Loudspeakers, $70, manufacturer 2
-
-``` sql
-INSERT INTO Products( Code, Name , Price , Manufacturer)
-  VALUES ( 11, 'Loudspeakers' , 70 , 2 );
-```
-
-19. Update the name of product 8 to "Laser Printer"
-
-``` sql
-UPDATE Products
-  SET Name = 'Laser Printer'
-  WHERE Code = 8;
-```
-
-20. Apply a 10% discount to all products
-
-``` sql
-UPDATE Products
-   SET Price = Price - (Price * 0.1);
-```
-
-21. Apply a 10% discount to all products with a price larger than or equal to $120
-
-``` sql
-UPDATE Products
-   SET Price = Price - (Price * 0.1)
-   WHERE Price >= 120;
-```
 
 ## Practice №3 | Employee Management
 
