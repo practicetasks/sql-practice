@@ -346,7 +346,7 @@ WHERE Value > (
 15. Remove all boxes with a value lower than $100.
 ```sql
 DELETE FROM Boxes WHERE Value < 100;
-``
+```
 
 16. Remove all boxes from saturated warehouses.
 ```sql
